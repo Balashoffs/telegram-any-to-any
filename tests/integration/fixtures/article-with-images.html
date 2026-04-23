@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html><head><title>Has Images</title></head><body>
+<article>
+<h1>Has Images</h1>
+<p>An article paragraph that has enough length for trafilatura to treat it as real content, not noise — we need a sentence or two at least.</p>
+<p>Image one below, followed by a second paragraph so the extractor keeps the img tag in the main body:</p>
+<img src="https://img.example.test/a.png" alt="A">
+<p>Another substantial paragraph here so the main-content heuristic stays confident about what constitutes the article body of this page we are testing.</p>
+<img src="https://img.example.test/b.jpg" alt="B">
+<p>And a final paragraph keeps the content heavy enough that extraction does not drop the images when pruning lightweight sections of the page.</p>
+</article>
+</body></html>
