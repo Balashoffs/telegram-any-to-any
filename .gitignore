@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Environment & secrets
+.env
+.env.local
+
+# Editor
+.idea/
+.vscode/
+*.swp
+
+# Runtime artefacts
+/data/
+/tmp/any-to-any/
+*.db
+*.db-journal
+
+# Lock files are committed; temp uv caches are not
+.uv_cache/

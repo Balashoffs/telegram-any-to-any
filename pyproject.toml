@@ -1,0 +1,43 @@
+[project]
+name = "telegram-any-to-any"
+version = "0.1.0"
+description = "Telegram bot that converts URLs to Markdown zip archives."
+requires-python = ">=3.12"
+dependencies = [
+    "aiogram>=3.13",
+    "aiosqlite>=0.20",
+    "httpx>=0.27",
+    "trafilatura>=1.12",
+    "markdownify>=0.13",
+    "python-slugify>=8.0",
+    "pydantic-settings>=2.5",
+    "beautifulsoup4>=4.12",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "respx>=0.21",
+    "freezegun>=1.5",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501"]  # line-length handled by formatter
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_ignores = true
