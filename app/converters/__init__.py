@@ -1,0 +1,3 @@
+"""Converter packages. Each sub-package self-registers on import."""
+from . import url_to_md  # noqa: F401  — side-effect import
+# future: from . import pdf_to_md, docx_to_md, ...
