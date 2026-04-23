@@ -52,5 +52,6 @@ async def test_wait_idle_returns_true_after_completion() -> None:
         await asyncio.sleep(0.05)
         t.end(1)
 
-    asyncio.create_task(_release_soon())
+    _task = asyncio.create_task(_release_soon())
     assert await t.wait_idle(timeout=1.0) is True
+    await _task

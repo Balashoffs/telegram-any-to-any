@@ -38,7 +38,8 @@ async def _resolve(hostname: str) -> list[str]:
         return []
     seen: set[str] = set()
     for family, _, _, _, sockaddr in infos:
-        ip = sockaddr[0]
+        raw = sockaddr[0]  # getaddrinfo stubs declare this as str | int; real value is always str for AF_INET/AF_INET6
+        ip = str(raw)
         if family == socket.AF_INET6 and "%" in ip:
             ip = ip.split("%")[0]
         seen.add(ip)
@@ -50,8 +51,7 @@ def _is_public(ip_str: str) -> bool:
         ip = ipaddress.ip_address(ip_str)
     except ValueError:
         return False
-    if ip.is_loopback or ip.is_private or ip.is_link_local:
-        return False
-    if ip.is_multicast or ip.is_reserved or ip.is_unspecified:
-        return False
-    return True
+    return not (
+        ip.is_loopback or ip.is_private or ip.is_link_local
+        or ip.is_multicast or ip.is_reserved or ip.is_unspecified
+    )

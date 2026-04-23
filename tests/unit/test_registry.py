@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from app.converters.base import Converter, ConversionResult, Source
+from app.converters.base import ConversionResult, Converter, Source
 from app.converters.registry import (
     FILE_EXT_TO_KIND,
     detect_input_kind_from_document,
@@ -30,8 +30,8 @@ class _StubConverter(Converter):
 def _clean_registry():
     """Save-and-restore the registry around each test so tests that register
     stubs don't pollute the real UrlToMdConverter registration used elsewhere."""
-    from app.converters.registry import FILE_EXT_TO_KIND as F
     from app.converters.registry import _CONVERTERS as C
+    from app.converters.registry import FILE_EXT_TO_KIND as F
     saved_c, saved_f = dict(C), dict(F)
     C.clear(); F.clear()
     yield

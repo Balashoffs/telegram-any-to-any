@@ -38,5 +38,5 @@ class ConcurrencyTracker:
         try:
             await asyncio.wait_for(self._idle.wait(), timeout=timeout)
             return True
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return False

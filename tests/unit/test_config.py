@@ -8,9 +8,8 @@ from app.config import Settings
 
 
 def test_settings_require_bot_token_and_admin_id() -> None:
-    with patch.dict(os.environ, {}, clear=True):
-        with pytest.raises(ValidationError):
-            Settings(_env_file=None)
+    with patch.dict(os.environ, {}, clear=True), pytest.raises(ValidationError):
+        Settings(_env_file=None)
 
 
 def test_settings_parse_from_env() -> None:

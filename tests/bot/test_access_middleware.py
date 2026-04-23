@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -38,7 +38,7 @@ def concurrency() -> ConcurrencyTracker:
 
 async def test_admin_passes_without_quota_check(db, concurrency) -> None:
     mw = AccessMiddleware(db=db, admin_user_id=100, quota_per_day=5, concurrency=concurrency,
-                          now=lambda: datetime(2026, 4, 23, tzinfo=timezone.utc))
+                          now=lambda: datetime(2026, 4, 23, tzinfo=UTC))
     handler = AsyncMock(return_value="ok")
     event = _event(100)
     result = await mw(handler, event, {})
@@ -50,7 +50,7 @@ async def test_admin_passes_without_quota_check(db, concurrency) -> None:
 async def test_allowlisted_passes(db, concurrency) -> None:
     await allowlist.add(db, user_id=50, added_by=100, now_iso="x")
     mw = AccessMiddleware(db=db, admin_user_id=100, quota_per_day=5, concurrency=concurrency,
-                          now=lambda: datetime(2026, 4, 23, tzinfo=timezone.utc))
+                          now=lambda: datetime(2026, 4, 23, tzinfo=UTC))
     handler = AsyncMock(return_value="ok")
     result = await mw(handler, _event(50), {})
     assert result == "ok"
@@ -58,7 +58,7 @@ async def test_allowlisted_passes(db, concurrency) -> None:
 
 async def test_public_user_under_quota_passes_and_increments(db, concurrency) -> None:
     mw = AccessMiddleware(db=db, admin_user_id=100, quota_per_day=5, concurrency=concurrency,
-                          now=lambda: datetime(2026, 4, 23, tzinfo=timezone.utc))
+                          now=lambda: datetime(2026, 4, 23, tzinfo=UTC))
     handler = AsyncMock(return_value="ok")
     await mw(handler, _event(50), {})
     await mw(handler, _event(50), {})
@@ -71,7 +71,7 @@ async def test_public_user_at_quota_is_rejected(db, concurrency) -> None:
     for _ in range(5):
         await quota.increment(db, user_id=50, day_utc="2026-04-23")
     mw = AccessMiddleware(db=db, admin_user_id=100, quota_per_day=5, concurrency=concurrency,
-                          now=lambda: datetime(2026, 4, 23, tzinfo=timezone.utc))
+                          now=lambda: datetime(2026, 4, 23, tzinfo=UTC))
     handler = AsyncMock()
     event = _event(50)
     result = await mw(handler, event, {})
@@ -86,7 +86,7 @@ async def test_help_and_start_bypass_middleware(db, concurrency) -> None:
     for _ in range(5):
         await quota.increment(db, user_id=50, day_utc="2026-04-23")
     mw = AccessMiddleware(db=db, admin_user_id=100, quota_per_day=5, concurrency=concurrency,
-                          now=lambda: datetime(2026, 4, 23, tzinfo=timezone.utc))
+                          now=lambda: datetime(2026, 4, 23, tzinfo=UTC))
     handler = AsyncMock(return_value="ok")
     for cmd in ("/start", "/help"):
         event = _event(50, text=cmd)

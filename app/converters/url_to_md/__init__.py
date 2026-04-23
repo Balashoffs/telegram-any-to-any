@@ -1,8 +1,8 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.config import Settings
-from app.converters.base import Converter, ConversionResult, Source
+from app.converters.base import ConversionResult, Converter, Source
 from app.converters.registry import register
 from app.converters.url_to_md.extractor import fetch_and_extract
 from app.converters.url_to_md.writer import build_markdown, make_slug, package_zip
@@ -35,7 +35,7 @@ class UrlToMdConverter(Converter):
             ssrf_validator=validate_url,
         )
 
-        saved_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        saved_date = datetime.now(UTC).strftime("%Y-%m-%d")
         md = build_markdown(page, saved_date=saved_date)
 
         out_dir = _temp_root() / f"conv-{saved_date}"

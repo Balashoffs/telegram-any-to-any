@@ -36,8 +36,20 @@ target-version = "py312"
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 ignore = ["E501"]  # line-length handled by formatter
 
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "E702",   # multi-statement-per-line is fine in terse fixture setup
+    "E731",   # lambda assignment to `now` is a concise time-injection pattern
+    "SIM117", # nested `with` in tests reads more clearly than combined ones
+]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true
 warn_return_any = true
 warn_unused_ignores = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "trafilatura.*"
+ignore_missing_imports = true

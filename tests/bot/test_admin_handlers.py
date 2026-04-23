@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -37,7 +37,7 @@ async def test_non_admin_allow_is_silent(db) -> None:
 
 
 async def test_admin_allow_adds_user(db) -> None:
-    now = lambda: datetime(2026, 4, 23, 12, 0, tzinfo=timezone.utc)
+    now = lambda: datetime(2026, 4, 23, 12, 0, tzinfo=UTC)
     msg = _msg(user_id=100, text="/allow 42")
     await handle_allow(msg, db=db, admin_user_id=100, now=now)
     assert await allowlist.contains(db, 42) is True
@@ -88,7 +88,7 @@ async def test_admin_stats_shows_today(db) -> None:
     await quota.increment(db, user_id=1, day_utc="2026-04-23")
     await quota.increment(db, user_id=2, day_utc="2026-04-23")
     await allowlist.add(db, user_id=99, added_by=100, now_iso="x")
-    now = lambda: datetime(2026, 4, 23, 12, 0, tzinfo=timezone.utc)
+    now = lambda: datetime(2026, 4, 23, 12, 0, tzinfo=UTC)
     msg = _msg(user_id=100, text="/stats")
     await handle_stats(msg, db=db, admin_user_id=100, now=now)
     reply = msg.answer.await_args.args[0]

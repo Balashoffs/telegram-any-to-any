@@ -1,7 +1,8 @@
 import asyncio
+import contextlib
 import logging
 import signal
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from aiogram import Bot
 
@@ -16,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 async def _prune_old_quota(db: Database) -> None:
-    cutoff = (datetime.now(timezone.utc).date() - timedelta(days=7)).isoformat()
+    cutoff = (datetime.now(UTC).date() - timedelta(days=7)).isoformat()
     deleted = await quota.prune_old(db, cutoff_day_utc=cutoff)
     if deleted:
         logger.info("Pruned %d quota_usage rows older than %s", deleted, cutoff)
@@ -46,10 +47,9 @@ async def _run() -> None:
 
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
-        try:
+        # Windows doesn't implement add_signal_handler for SIGTERM.
+        with contextlib.suppress(NotImplementedError):
             loop.add_signal_handler(sig, _request_stop)
-        except NotImplementedError:
-            pass
 
     polling_task = asyncio.create_task(dp.start_polling(bot, handle_signals=False))
 
@@ -60,7 +60,7 @@ async def _run() -> None:
         await dp.stop_polling()
         try:
             await asyncio.wait_for(polling_task, timeout=5)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             polling_task.cancel()
         logger.info("Waiting up to 30s for in-flight conversions…")
         await concurrency.wait_idle(timeout=30)

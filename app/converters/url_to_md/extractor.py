@@ -119,9 +119,11 @@ async def _process_images(
 
     async with httpx.AsyncClient(timeout=fetch_timeout, follow_redirects=True) as client:
         for tag in img_tags:
-            src = tag.get("src", "")
-            if not src:
+            # bs4 Tag.get can return list[str] for multi-valued attrs; src isn't one, but the type says otherwise.
+            src_raw = tag.get("src", "")
+            if not src_raw:
                 continue
+            src = src_raw if isinstance(src_raw, str) else " ".join(src_raw)
             absolute = urljoin(page_url, src)
             if len(images) >= max_images:
                 truncated += 1

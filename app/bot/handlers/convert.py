@@ -1,6 +1,6 @@
 import logging
 
-from aiogram.types import CallbackQuery, FSInputFile, Message
+from aiogram.types import CallbackQuery, FSInputFile, InaccessibleMessage, Message
 
 from app.bot.concurrency import ConcurrencyTracker
 from app.bot.ui import build_output_format_keyboard, parse_callback_data
@@ -78,6 +78,9 @@ async def handle_callback(callback: CallbackQuery, *, concurrency: ConcurrencyTr
     try:
         await callback.answer()
         progress = callback.message
+        if isinstance(progress, InaccessibleMessage):
+            logger.warning("Callback message is inaccessible; dropping")
+            return
         await progress.edit_text("Converting…")
 
         try:

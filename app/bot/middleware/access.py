@@ -1,5 +1,5 @@
 from collections.abc import Awaitable, Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from aiogram import BaseMiddleware
@@ -32,7 +32,7 @@ class AccessMiddleware(BaseMiddleware):
         self._admin = admin_user_id
         self._quota_per_day = quota_per_day
         self._concurrency = concurrency
-        self._now = now or (lambda: datetime.now(timezone.utc))
+        self._now = now or (lambda: datetime.now(UTC))
 
     async def __call__(
         self,

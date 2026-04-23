@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from aiogram.types import Message
 
@@ -20,7 +20,7 @@ async def handle_allow(
 ) -> None:
     if not _is_admin(message, admin_user_id):
         return
-    now = now or (lambda: datetime.now(timezone.utc))
+    now = now or (lambda: datetime.now(UTC))
     parts = (message.text or "").split()
     if len(parts) != 2 or not parts[1].lstrip("-").isdigit():
         await message.answer("Usage: /allow <user_id>")
@@ -72,7 +72,7 @@ async def handle_stats(
 ) -> None:
     if not _is_admin(message, admin_user_id):
         return
-    now = now or (lambda: datetime.now(timezone.utc))
+    now = now or (lambda: datetime.now(UTC))
     today = now().strftime("%Y-%m-%d")
 
     total_row = await db.fetch_one(

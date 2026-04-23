@@ -21,8 +21,8 @@ from app.util.errors import (
 def _clean():
     """Save-and-restore the registry and pending-URL state around each test."""
     from app.bot.handlers.convert import _pending_urls
-    from app.converters.registry import FILE_EXT_TO_KIND as F
     from app.converters.registry import _CONVERTERS as C
+    from app.converters.registry import FILE_EXT_TO_KIND as F
     saved_c, saved_f, saved_p = dict(C), dict(F), dict(_pending_urls)
     C.clear(); F.clear(); _pending_urls.clear()
     yield

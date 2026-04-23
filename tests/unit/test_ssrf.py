@@ -32,9 +32,8 @@ async def test_rejects_missing_host() -> None:
     "fc00::1",
 ])
 async def test_rejects_private_and_loopback_ips(ip: str) -> None:
-    with patch("app.util.ssrf._resolve", return_value=[ip]):
-        with pytest.raises(BlockedUrl):
-            await validate_url("http://whatever.example/x")
+    with patch("app.util.ssrf._resolve", return_value=[ip]), pytest.raises(BlockedUrl):
+        await validate_url("http://whatever.example/x")
 
 
 @pytest.mark.parametrize("ip", ["8.8.8.8", "1.1.1.1", "2001:4860:4860::8888"])
@@ -50,6 +49,5 @@ async def test_rejects_when_any_resolved_ip_is_private() -> None:
 
 
 async def test_rejects_multicast() -> None:
-    with patch("app.util.ssrf._resolve", return_value=["224.0.0.1"]):
-        with pytest.raises(BlockedUrl):
-            await validate_url("http://mc.example/x")
+    with patch("app.util.ssrf._resolve", return_value=["224.0.0.1"]), pytest.raises(BlockedUrl):
+        await validate_url("http://mc.example/x")
